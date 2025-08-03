@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>USM Homepage Clone with Seymor Chatbot</title>
+    <style>
+      /* Basic Styles for the Chatbot */
+      #chat-icon {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        cursor: pointer;
+        background-color: gold;
+        border-radius: 50%;
+        padding: 10px;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+      }
+      #chatbot-container {
+        position: fixed;
+        bottom: 120px;
+        right: 20px;
+        width: 300px;
+        height: 500px;
+        background-color: white;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+        border-radius: 10px;
+        display: none;
+        overflow: hidden;
+        flex-direction: column;
+        z-index: 1000;
+      }
+      #chatbot-header {
+        background-color: black;
+        color: gold;
+        padding: 10px;
+        text-align: center;
+        font-family: "Times New Roman", serif;
+      }
+      #chat-window {
+        flex-grow: 1;
+        padding: 10px;
+        overflow-y: auto;
+      }
+      #chat-input-container {
+        background-color: white;
+        padding: 10px;
+      }
+      #chat-input {
+        display: flex;
+        align-items: center;
+      }
+      #user-message {
+        width: calc(100% - 80px);
+        padding: 5px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+      #send-btn {
+        width: 70px;
+        padding: 5px;
+        background-color: gold;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .user-message,
+      .bot-message,
+      .error-message {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        word-wrap: break-word;
+        word-break: break-word;
+      }
+      .user-message {
+        background-color: #f1f1f1;
+        margin-right: 10px;
+      }
+      .bot-message {
+        background-color: gold;
+        color: black;
+        margin-left: 10px;
+      }
+      .error-message {
+        background-color: red;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Chatbot Icon -->
+    <div id="chat-icon" onclick="toggleChatbot()">
+      <img
+        src="static/chatbot-icon.webp"
+        alt="Chatbot Icon"
+        style="width: 60px; height: 60px"
+      />
+    </div>
+
+    <!-- Chatbot Window -->
+    <div id="chatbot-container">
+      <div id="chatbot-header">Seymor: Your USM Chatbot</div>
+      <div id="chat-window"></div>
+      <div id="chat-input-container">
+        <div id="chat-input">
+          <textarea
+            id="user-message"
+            placeholder="Type your message..."
+            rows="3"
+          ></textarea>
+          <button id="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Existing Content -->
+    <div id="pageContent">
+      <!-- The rest of the original website content goes here -->
+      <h1 align="center">Index of locally available sites:</h1>
+      <p>
+        &middot;
+        <a href="www.usm.edu/index.html"
+          >The University of Southern Mississippi</a
+        >
+      </p>
+      <h6 align="right">
+        <i>Mirror and index made by HTTrack Website Copier</i>
+      </h6>
+    </div>
+
+    <script>
+      // Function to toggle the chatbot window
+      function toggleChatbot() {
+        var chatbotWindow = document.getElementById("chatbot-container");
+        chatbotWindow.style.display =
+          chatbotWindow.style.display === "none" ? "block" : "none";
+      }
+
+      // Function to send the user's message and get the response
+      function sendMessage() {
+        var userMessage = document.getElementById("user-message").value;
+        var chatContainer = document.getElementById("chat-window");
+
+        if (userMessage.trim() !== "") {
+          // Display user message
+          var userMessageDiv = document.createElement("div");
+          userMessageDiv.classList.add("user-message");
+          userMessageDiv.textContent = "You: " + userMessage;
+          chatContainer.appendChild(userMessageDiv);
+
+          // Clear the input field
+          document.getElementById("user-message").value = "";
+
+          // Call the backend to get the bot's reply
+          fetch("/chat", {
+            method: "POST",
+            body: new URLSearchParams({ user_message: userMessage }),
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              // Display bot's reply
+              var botMessageDiv = document.createElement("div");
+              botMessageDiv.classList.add("bot-message");
+              botMessageDiv.textContent = "Seymor: " + data.response;
+              chatContainer.appendChild(botMessageDiv);
+            })
+            .catch((error) => {
+              var errorDiv = document.createElement("div");
+              errorDiv.classList.add("error-message");
+              errorDiv.textContent = "Seymor: Error generating response";
+              chatContainer.appendChild(errorDiv);
+            });
+        }
+      }
+
+      // Adding default text to chat on window load
+      window.onload = function () {
+        var chatContainer = document.getElementById("chat-window");
+        var defaultMessageDiv = document.createElement("div");
+        defaultMessageDiv.classList.add("bot-message");
+        defaultMessageDiv.textContent =
+          "Seymor: Hey Golden Eagle! I am Seymor, your USM guide. How can I help you today?";
+        chatContainer.appendChild(defaultMessageDiv);
+      };
+    </script>
+  </body>
+</html>
